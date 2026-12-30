@@ -8,62 +8,112 @@
   <title>Crazy Island</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="style.css" />
-  <canvas id="world"></canvas>
-  <div id="hud">
-    <section>
-      <div class="panel score">
-        <i>★</i><b id="count">0</b><small>/ 20</small>
+  <body class="home">
+    <canvas id="world"></canvas>
+    <main id="home">
+      <div class="start">
+        <div class="edition">ISLAND SIGNAL</div>
+        <h1>CRAZY<br /><em>ISLAND</em></h1>
+        <button id="play" disabled>Loading…</button>
+        <button id="guide">How to play</button>
+        <button id="graphics">Graphics <b>Auto</b></button>
+        <button id="restart" hidden>New story</button>
       </div>
-      <div class="panel mission">
-        <strong>!</strong><span id="quest">Talk to the villager</span>
+    </main>
+    <div id="hud">
+      <section>
+        <div class="panel score">
+          <i>★</i><b id="count">0</b><small>/ 20</small>
+        </div>
+        <div class="panel mission">
+          <strong>!</strong><span id="quest">Talk to the villager</span>
+        </div>
+      </section>
+      <div id="nav" class="panel">
+        <svg id="arrow" viewBox="0 0 32 32">
+          <path d="M16 1 30 30 16 24 2 30Z" fill="#ffdb47" /></svg
+        ><span id="meters"></span>
       </div>
-    </section>
-    <div id="compass"><div id="ticks"></div></div>
-    <aside>
-      <button id="full" aria-label="Fullscreen">
-        <svg viewBox="0 0 32 32">
+      <div id="compass"><div id="ticks"></div></div>
+      <aside>
+        <button id="clock" aria-label="Change time of day">10:00</button>
+        <button id="atlas" aria-label="Island map and story">Map</button>
+        <button id="full" aria-label="Fullscreen">
+          <svg viewBox="0 0 32 32">
+            <path
+              d="M5 12V5H12 M20 5H27V12 M27 20V27H20 M12 27H5V20"
+              fill="none"
+              stroke="white"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+        <button id="pause" aria-label="Pause">
+          <svg viewBox="0 0 32 32">
+            <path d="M7 6H14V26H7ZM18 6H25V26H18Z" />
+          </svg>
+        </button>
+      </aside>
+      <div id="marker">!</div>
+      <div id="stick"><div id="knob"></div></div>
+      <button id="action" aria-label="Action">
+        <svg viewBox="0 0 40 40">
           <path
-            d="M5 12V5H12 M20 5H27V12 M27 20V27H20 M12 27H5V20"
-            fill="none"
-            stroke="white"
-            stroke-width="4"
-            stroke-linecap="round"
-          />
-        </svg>
+            d="M10 23V11a2.3 2.3 0 0 1 4.6 0v8h1V6a2.4 2.4 0 0 1 4.8 0v13h1V8a2.4 2.4 0 0 1 4.8 0v12h1v-8a2.3 2.3 0 0 1 4.6 0v13Q32 37 21 37Q14 37 10 32L3 22Q2 17 6 18Z"
+          /></svg
+        ><span id="verb">Action</span>
       </button>
-      <button id="pause" aria-label="Pause">
-        <svg viewBox="0 0 32 32"><path d="M7 6H14V26H7ZM18 6H25V26H18Z" /></svg>
+      <button id="jump" aria-label="Jump">
+        <svg viewBox="0 0 40 40">
+          <path
+            d="M5 18L20 3L35 18L30 23L24 17V30H16V17L10 23Z M10 33H30V37H10Z"
+          /></svg
+        ><span>Jump</span>
       </button>
-    </aside>
-    <div id="marker">!</div>
-    <div id="stick"><div id="knob"></div></div>
-    <button id="action" aria-label="Action">
-      <svg viewBox="0 0 40 40">
-        <path
-          d="M10 23V11a2.3 2.3 0 0 1 4.6 0v8h1V6a2.4 2.4 0 0 1 4.8 0v13h1V8a2.4 2.4 0 0 1 4.8 0v12h1v-8a2.3 2.3 0 0 1 4.6 0v13Q32 37 21 37Q14 37 10 32L3 22Q2 17 6 18Z"
-        /></svg
-      ><span id="verb">Action</span>
-    </button>
-    <button id="jump" aria-label="Jump">
-      <svg viewBox="0 0 40 40">
-        <path
-          d="M5 18L20 3L35 18L30 23L24 17V30H16V17L10 23Z M10 33H30V37H10Z"
-        /></svg
-      ><span>Jump</span>
-    </button>
-    <div id="toast" role="status"></div>
-  </div>
-  <dialog>
-    <h1>Crazy Island</h1>
-    <p>
-      Push the stick farther to run. Swipe to look around. Use Action near the
-      villager or giant chicken.
-    </p>
-    <p>
-      Keyboard · WASD, Shift to run, Space to jump, E for action. Drag to look.
-    </p>
-    <button id="resume">Resume</button>
-  </dialog>
-  <div id="rotate">Turn your phone to landscape</div>
-  <script type="module" src="js/game.js"></script>
+      <button id="gas">GO</button><button id="brake">Brake<br />Rev</button>
+      <button id="boost">Boost</button
+      ><button id="center" aria-label="Center driving camera">◎</button>
+      <div id="dash"><b id="speed">0</b> KM/H</div>
+      <div id="toast" role="status"></div>
+    </div>
+    <dialog>
+      <h1>How to play</h1>
+      <p>
+        Push the stick farther to run. Swipe to look around. Use Action near the
+        villager, chicken or car. Map shows your mission. Tap the clock to
+        change the time.
+      </p>
+      <p>
+        Steer with the stick. Hold Go to drive or Brake to stop and reverse. Tap
+        Boost for extra speed. Tap ◎ to follow your car again. Exit parks the
+        car.
+      </p>
+      <footer>
+        <button id="resume">Back</button><button id="back">Main menu</button>
+      </footer>
+    </dialog>
+    <dialog id="restartDialog">
+      <h2>Start a new story?</h2>
+      <p>This clears your saved mission and coins on this device.</p>
+      <footer>
+        <button id="cancelReset">Keep playing</button
+        ><button id="confirmReset">Start over</button>
+      </footer>
+    </dialog>
+    <dialog id="mapDialog">
+      <canvas id="chart" width="760" height="760"></canvas>
+      <div>
+        <small id="region"></small>
+        <h2 id="chapter"></h2>
+        <p id="brief"></p>
+        <p class="legend">
+          <b>●</b> You　<b>●</b> Goal　<b>●</b> Cars　<b>●</b> Chicken
+        </p>
+        <button id="closeMap">Return</button>
+      </div>
+    </dialog>
+    <div id="rotate">Turn your phone to landscape</div>
+    <script type="module" src="js/game.js"></script>
+  </body>
 </html>
