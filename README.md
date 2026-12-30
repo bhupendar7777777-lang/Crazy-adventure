@@ -1,10 +1,18 @@
-# Crazy Island
+# Crazy Island · Coastal Edition
 
 Explore an island on foot, by car or on a giant chicken. This Three.js game runs in a landscape phone browser with WebGL. The playable radius is about 90 world units, up from 40 in V1.
 
 ## Play
 
-Turn your phone sideways. The game requests fullscreen after the first touch on supported browsers. Use the top-right expand button to toggle it. Browser or embedded-view restrictions may keep the address bar visible.
+Turn your phone sideways and tap Play. Use How to Play for controls. Pause and choose Main Menu to change graphics and resume without losing progress. Reloading starts a new game.
+
+The Graphics button cycles through three presets.
+
+- **Auto** adjusts rendering resolution with the measured frame rate.
+- **Performance** disables the directional shadow map and reduces resolution and foliage distance.
+- **High** uses a larger fixed drawing buffer and draws foliage farther away.
+
+The game requests fullscreen on the first Play tap on supported browsers. Use the top-right expand button to toggle it. Browser or embedded-view restrictions may keep the address bar visible.
 
 Push the left stick a little to walk or farther to run. Swipe right to look right and left to look left. Tap Jump to jump. The hand button changes as you approach the villager, chicken or one of three cars.
 
@@ -22,7 +30,7 @@ The arrow shows the direction and straight-line distance to your next goal. Go a
 4. Find three red mushrooms in the western forest.
 5. Reach the snowy summit flag on foot.
 
-You can keep exploring after the last task. Reloading starts a fresh session.
+You can keep exploring after the last task.
 
 ## Hosting
 
@@ -38,6 +46,8 @@ For local development run `python3 -m http.server 8000` here and open http://loc
 - `js/cars.js` builds the cars and simulates driving.
 - `js/land.js`, `js/roads.js` and `js/village.js` build the terrain, streets, buildings and vegetation.
 - `js/actors.js` builds the people, chicken and coins.
+- `js/town.js` builds the storefronts and palms.
+- `js/surfaces.js` creates texture tiles, the sky and cached sunlight shadows.
 - `js/shapes.js` shares primitive geometry and batches rigid meshes.
 - `vendor/` contains Three.js r160 and its MIT license.
 

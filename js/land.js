@@ -1,3 +1,4 @@
+import { texture, skyDome } from './surfaces.js'
 import { T, group, part, bake } from './shapes.js'
 let seed = 92
 export const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
@@ -27,17 +28,8 @@ export function ground(x, z) {
   return 1.3 + Math.min(0, 88 - r) * 0.32 + elevation * fade
 }
 export function terrain(scene, obstacles) {
-  scene.fog = new T.FogExp2(0xbceff9, 0.0105)
-  const sky = new T.Mesh(
-    new T.SphereGeometry(190, 32, 24),
-    new T.ShaderMaterial({
-      side: T.BackSide,
-      vertexShader:
-        'varying float h; void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader:
-        'varying float h; void main(){gl_FragColor=vec4(mix(vec3(.87,.98,1.),vec3(.22,.71,.99),smoothstep(-.08,.38,h)),1.);}',
-    }),
-  )
+  scene.fog = new T.FogExp2(0xf3d8be, 0.011)
+  const sky = skyDome()
   scene.add(sky)
   const positions = [],
     indices = [],
@@ -71,8 +63,8 @@ export function terrain(scene, obstacles) {
             : sand
               ? 0xffda94
               : x < -48
-                ? 0x55b260
-                : 0x8edb54,
+                ? 0x568b45
+                : 0x95b957,
       )
       color.multiplyScalar(
         (shading.get(Math.round(x) * 256 + Math.round(z)) ?? 1) *
@@ -89,10 +81,16 @@ export function terrain(scene, obstacles) {
   geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   geo.setIndex(indices)
   geo.computeVertexNormals()
-  scene.add(new T.Mesh(geo, new T.MeshLambertMaterial({ vertexColors: true })))
+  scene.add(
+    texture(
+      new T.Mesh(geo, new T.MeshLambertMaterial({ vertexColors: true })),
+      'land',
+      5,
+    ),
+  )
   const sea = group(scene)
-  part(sea, 'box', 0x18bcd6, 0, -0.1, 0, 440, 0.2, 440)
-  part(sea, 'tube', 0x3de4da, 0, -0.04, 0, 212, 0.11, 212)
+  part(sea, 'box', 0x17699c, 0, -0.1, 0, 440, 0.2, 440)
+  part(sea, 'tube', 0x25b7bd, 0, -0.04, 0, 212, 0.11, 212)
   for (let i = 0; i < 550; i++) {
     const a = rand() * 6.28,
       r = 90 + rand() * 45
@@ -109,6 +107,7 @@ export function terrain(scene, obstacles) {
     )
   }
   bake(sea)
+  texture(sea.children[0], 'grain', 8)
   const clouds = group(scene)
   for (let i = 0; i < 26; i++) {
     const a = i * 2.4,
@@ -117,7 +116,7 @@ export function terrain(scene, obstacles) {
     for (let j = -2; j <= 2; j++)
       part(
         clouds,
-        'ball',
+        'cloud',
         0xffffff,
         r * Math.sin(a) + j * 3,
         y,

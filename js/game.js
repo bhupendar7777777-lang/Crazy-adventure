@@ -1,3 +1,4 @@
+import { lighting } from './surfaces.js'
 import { car, drive } from './cars.js'
 import { tasks } from './tasks.js'
 import { roads } from './roads.js'
@@ -27,15 +28,24 @@ function resize() {
   renderer.setSize(innerWidth, innerHeight, false)
 }
 window.onresize = resize
-window.visualViewport?.addEventListener('resize', resize)
-document.addEventListener('fullscreenchange', resize)
+window.visualViewport?.addEventListener('resize', () => {
+  resize()
+  titleDirty = true
+})
+document.addEventListener('fullscreenchange', () => {
+  resize()
+  titleDirty = true
+})
 resize()
-scene.add(new T.HemisphereLight(0xfffaff, 0xffdfd1, 1.95))
-const sun = new T.DirectionalLight(0xfff5dd, 2.05)
-sun.position.set(-7, 12, 5)
-scene.add(sun)
+const light = lighting(scene, renderer)
 roads(scene)
-village(scene)
+const showScenery = village(scene)
+scene.traverse((m) => {
+  if (m.isMesh) {
+    m.castShadow = true
+    m.receiveShadow = true
+  }
+})
 const sky = terrain(scene, obstacles)
 const hero = person(scene),
   bird = chicken(scene),
@@ -76,6 +86,18 @@ const cars = [
   car(scene, -3, 67, 0, 0xff5b18),
   car(scene, 21, 2, Math.PI / 2, 0x974dde),
 ]
+let mode = 0
+const modes = ['Auto', 'Performance', 'High']
+el('graphics').onclick = () => {
+  mode = (mode + 1) % modes.length
+  el('graphics').querySelector('b').textContent = modes[mode]
+  renderer.shadowMap.enabled = mode !== 1
+  titleDirty = true
+  quality = [1, 0.72, 1.15][mode]
+  resize()
+}
+el('play').disabled = false
+el('play').textContent = 'Play'
 const missions = tasks(scene, say, n, coins, cars)
 const nearby = () => cars.find((m) => dist(m.position) < 3.45)
 function verb() {
@@ -232,9 +254,9 @@ const target = new T.Vector3(),
   mark = new T.Vector3()
 function draw() {
   const { yaw, pitch } = view,
-    range = vehicle ? 10 : riding ? 9.6 : 7.25
+    range = vehicle ? 8.4 : riding ? 9.6 : 5.65
   target.copy(p)
-  target.y += riding ? 0.15 : 1.46
+  target.y += riding ? 0.15 : 1.32
   // Lift past slopes and hide any hut between the player and camera.
   const dx = Math.sin(yaw) * Math.cos(pitch),
     dz = Math.cos(yaw) * Math.cos(pitch)
@@ -248,7 +270,7 @@ function draw() {
     for (const o of houses) {
       if (
         Math.hypot(x - o.x, z - o.z) < 3.48 &&
-        target.y + slope * d < o.model.position.y + 5.6
+        target.y + slope * d < o.model.position.y + 12.6
       )
         o.model.visible = false
     }
@@ -288,7 +310,63 @@ function draw() {
     el('toast').textContent = ''
     until = 0
   }
+  showScenery(p.x, p.z, mode === 1 ? 43 : mode === 2 ? 104 : 70)
+  if (vehicle) {
+    const speed = Math.round(Math.abs(vehicle.speed) * 3.6).toString()
+    if (el('speed').textContent !== speed) el('speed').textContent = speed
+  }
+  light(p.x, p.z)
   renderer.render(scene, camera)
+}
+// Frame the parked coupe as a live title screen. Render once while idle.
+const showroom = cars[1].root.clone(),
+  showShade = cars[1].shade.clone()
+showroom.visible = showShade.visible = false
+scene.add(showroom, showShade)
+const titleCamera = new T.PerspectiveCamera(44, 1, 0.08, 240)
+let titleDirty = true
+window.addEventListener('resize', () => (titleDirty = true))
+new MutationObserver(() => (titleDirty = true)).observe(document.body, {
+  attributes: true,
+  attributeFilter: ['class'],
+})
+function title() {
+  const focus = new T.Vector3(-3, ground(-3, 67) + 0.095, 67)
+  const hidden = [
+    ...coins,
+    hero.root,
+    bird.root,
+    ...shadows,
+    ...cars.flatMap((c) => [c.root, c.shade]),
+  ].filter((m) => m.visible)
+  for (const m of hidden) m.visible = false
+  showroom.visible = true
+  showShade.visible = true
+  titleCamera.aspect = innerWidth / innerHeight
+  titleCamera.setViewOffset(
+    innerWidth,
+    innerHeight,
+    -innerWidth * 0.175,
+    0,
+    innerWidth,
+    innerHeight,
+  )
+  titleCamera.position
+    .copy(focus)
+    .add(
+      new T.Vector3(3.72, 1.57, -4.15).multiplyScalar(
+        Math.max(1, 2 / titleCamera.aspect),
+      ),
+    )
+  titleCamera.lookAt(focus.x, focus.y + 1.145, focus.z)
+  sky.position.copy(titleCamera.position)
+  for (const o of houses) o.model.visible = true
+  showScenery(focus.x, focus.z, 60)
+  light(focus.x, focus.z, true)
+  renderer.render(scene, titleCamera)
+  showroom.visible = showShade.visible = false
+  for (const m of hidden) m.visible = true
+  titleDirty = false
 }
 let last = performance.now()
 function frame(now) {
@@ -297,6 +375,10 @@ function frame(now) {
     dt = Math.min(0.055, elapsed)
   last = now
   if (paused() || document.hidden) return
+  if (document.body.classList.contains('home')) {
+    if (titleDirty) title()
+    return
+  }
   // Adapt the drawing buffer only after sustained frame pressure.
   sampleTime += elapsed
   if (++frames >= 80) {
@@ -307,7 +389,7 @@ function frame(now) {
         : fps > 53
           ? Math.min(1, quality + 0.06)
           : quality
-    if (next !== quality) {
+    if (!mode && next !== quality) {
       quality = next
       resize()
     }

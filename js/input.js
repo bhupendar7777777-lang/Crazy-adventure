@@ -76,7 +76,22 @@ export function controls(jump, action) {
   }
   el('jump').onpointerdown = jump
   el('action').onpointerdown = action
+  el('guide').onclick = () => {
+    el('resume').textContent = 'Back'
+    menu.showModal()
+  }
+  el('back').onclick = () => {
+    menu.close()
+    reset()
+    document.body.classList.add('home')
+    el('play').textContent = 'Resume'
+  }
+  el('play').onclick = () => {
+    reset()
+    document.body.classList.remove('home')
+  }
   el('pause').onclick = () => {
+    el('resume').textContent = 'Resume'
     reset()
     menu.showModal()
   }
@@ -94,7 +109,11 @@ export function controls(jump, action) {
       document.fullscreenElement ? document.exitFullscreen() : expand()
     // Android requires a user gesture. Wait until the first touch ends.
     const first = (e) => {
-      if (e.pointerType !== 'touch') return
+      if (
+        e.pointerType !== 'touch' ||
+        e.target.closest('#guide,#graphics,dialog')
+      )
+        return
       window.removeEventListener('pointerup', first)
       if (
         !e.target.closest('#full,#pause,dialog') &&
@@ -106,7 +125,7 @@ export function controls(jump, action) {
   } else el('full').style.display = 'none'
   window.onblur = reset
   window.onkeydown = (e) => {
-    if (menu.open) return
+    if (menu.open || document.body.classList.contains('home')) return
     keys.add(e.code)
     if (e.repeat) return
     if (e.code === 'Space') {

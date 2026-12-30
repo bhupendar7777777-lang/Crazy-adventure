@@ -1,7 +1,8 @@
+import { texture } from './surfaces.js'
 import { group, part, bake } from './shapes.js'
 export function roads(scene) {
   const network = group(scene, 0, 1.34, 0)
-  const asphalt = 0x586778,
+  const asphalt = 0x565562,
     curb = 0xcad3d0,
     paint = 0xffefb9
   function strip(x, z, length, yaw, lift, mark) {
@@ -47,5 +48,34 @@ export function roads(scene) {
       part(lamp, 'ball', 0xffefb0, 0, 3.75, 0, 0.65, 0.84, 0.65)
       part(lamp, 'cone', 0x26546a, 0, 4.13, 0, 0.84, 0.36, 0.84)
     }
+  for (const side of [-1, 1]) {
+    for (let i = -8; i <= 8; i++)
+      if (Math.abs(i) > 1) {
+        part(
+          network,
+          'box',
+          0xe7d4b7,
+          side * 5.18,
+          0.01,
+          i * 4,
+          1.48,
+          0.16,
+          3.96,
+        )
+        for (let j = -1; j <= 1; j++)
+          part(
+            network,
+            'box',
+            0xc7bda9,
+            side * 4.51,
+            0.045,
+            i * 4 + j * 1.33,
+            0.2,
+            0.19,
+            1.31,
+          )
+      }
+  }
   bake(network)
+  texture(network.children[0], 'road', 4)
 }

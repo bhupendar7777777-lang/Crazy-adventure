@@ -1,3 +1,4 @@
+import { building, palm as fronds } from './town.js'
 import { group, part, bake } from './shapes.js'
 import { ground, rand, radius, roadDistance } from './land.js'
 export const obstacles = []
@@ -31,45 +32,23 @@ export function village(scene) {
     if (!sectors.has(key)) sectors.set(key, group(scene))
     return group(sectors.get(key), x, ground(x, z), z)
   }
-  function hut(x, z, yaw, roof) {
+  let number = 0
+  function hut(x, z, yaw) {
     const h = place(x, z, 2.8)
     h.rotation.y = yaw
     scene.attach(h)
     obstacles.at(-1).model = h
-    const wood = 0x84442b
-    part(h, 'box', 0xffe2aa, 0, 1.35, 0, 5, 3.7, 4)
-    for (const s of [-1, 1]) {
-      part(h, 'box', roof, 1.5 * s, 4, 0, 3.9, 0.38, 5.4).rotation.z = -s * 0.58
-      part(h, 'box', wood, s * 2.36, 1.55, 2, 0.26, 3.3, 0.26)
-      part(h, 'box', wood, s * 1.55, 1.62, 2, 0.99, 1.28, 0.18)
-      part(h, 'box', 0x5ed9e9, s * 1.55, 1.63, 2.1, 0.75, 0.95, 0.1)
-      part(h, 'box', wood, s * 1.55, 1.63, 2.2, 0.1, 1, 0.1)
-      part(h, 'box', wood, s * 1.55, 1.63, 2.2, 0.88, 0.1, 0.1)
-    }
-    for (let i = 0; i < 9; i++)
-      part(h, 'box', 0xffcf83, 0, 3.2 + i * 0.2, 0, 5 - i * 0.55, 0.22, 4)
-    part(h, 'box', wood, 0, 3, 2, 5.5, 0.24, 0.26)
-    part(h, 'box', wood, 0, 1, 2, 1.42, 2.25, 0.24)
-    part(h, 'box', 0x177d84, 0, 1, 2.13, 1.15, 2, 0.1)
-    part(h, 'ball', 0xffce39, 0.36, 1, 2.24, 0.2, 0.2, 0.2)
-    part(h, 'box', 0xffe6bf, 1.6, 4.45, -0.6, 0.75, 1.8, 0.72)
-    part(h, 'box', wood, 1.6, 5.35, -0.6, 0.96, 0.3, 0.91)
+    building(h, number++)
   }
   for (const side of [-1, 1]) {
     for (let i = 0; i < 5; i++) {
       const z = [-30, -18, -8, 13, 26][i]
-      hut(
-        side * 9,
-        z,
-        -side * (i === 2 ? 0.77 : 1.47),
-        [0xff7431, 0xffb719, 0xff4926, 0x159bb3, 0xff6850][(i + side + 1) % 5],
-      )
+      hut(side * 9, z, -side * (i === 2 ? 0.77 : 1.47))
     }
-    for (const x of [18, 29])
-      hut(side * x, -9, 0.15 * side, side > 0 ? 0x1798bc : 0xd55047)
+    for (const x of [18, 29]) hut(side * x, -9, 0.15 * side)
   }
-  hut(10, 73, -1.6, 0xff5a25)
-  for (const o of obstacles) if (o.model) bake(o.model)
+  hut(10, 73, -1.6)
+
   // Parasols and beach towels.
   for (let i = -3; i <= 3; i++) {
     const x = i * 7,
@@ -79,30 +58,11 @@ export function village(scene) {
     part(umbrella, 'cone', i % 2 ? 0xf6474a : 0x039da1, 0, 2.55, 0, 3.9, 1, 3.9)
     part(umbrella, 'box', 0xfff3da, 1, 0.05, 0, 1, 0.06, 2.2)
   }
-  for (let i = 0; i <= 16; i++) {
-    const x = i * 0.72 - 5.76,
-      y = 3.85 + 0.033 * x * x
-    part(place(x, -4), 'box', 0x773a2a, 0, y, 0, 0.72, 0.05, 0.06).rotation.z =
-      0.066 * x
-    part(
-      place(x, -4),
-      'cone',
-      [0xff4147, 0xffd02b, 0x00bbbd][i % 3],
-      0,
-      y - 0.33,
-      0,
-      0.54,
-      0.68,
-      0.1,
-    ).rotation.z = Math.PI
-  }
-  for (const x of [-5.76, 5.76])
-    part(place(x, -4), 'tube', 0x753c21, 0, 2.4, 0, 0.14, 5, 0.14)
   function tree(x, z, palm) {
     const t = place(x, z, 0.48),
       s = 0.77 + rand() * 0.5
     t.scale.setScalar(s)
-    part(t, 'trunk', 0x975032, 0, 2, 0, 0.51, 4.3, 0.51)
+    part(t, 'trunk', 0x73513c, 0, 2, 0, 0.51, 4.3, 0.51)
     if ((x < -47 && Math.abs(z) < 40) || (z < -49 && !palm)) {
       for (let i = 0; i < 3; i++)
         part(
@@ -116,6 +76,8 @@ export function village(scene) {
           4,
           4 - i * 0.82,
         )
+    } else if (palm && Math.abs(x) < 16) {
+      fronds(t)
     } else if (palm) {
       for (let i = 0; i < 9; i++) {
         const frond = group(t, 0, 4.3, 0)
@@ -139,6 +101,8 @@ export function village(scene) {
       part(t, 'ball', 0x68c735, 0.44, 4.65, 0, 3.2, 3, 3.2)
     }
   }
+  for (const z of [-24, -14, 10, 22, 60, 70, 76])
+    for (const side of [-1, 1]) tree(6 * side, z, true)
   tree(-7, 3, true)
   tree(7, 3, true)
   tree(6, -13, true)
@@ -196,6 +160,7 @@ export function village(scene) {
   }
   for (const sector of sectors.values()) {
     bake(sector)
+    sector.children[0].geometry.computeBoundingSphere()
     // Clip foliage immediately in front of the camera in dense forest.
     const material = sector.children[0].material
     material.onBeforeCompile = (shader) => {
@@ -203,6 +168,14 @@ export function village(scene) {
         '#include <clipping_planes_fragment>',
         '#include <clipping_planes_fragment>\n if (gl_FragCoord.w > 0.40) discard;',
       )
+    }
+  }
+  // Drop entire foliage batches beyond the local visibility range.
+  return (x, z, range) => {
+    for (const sector of sectors.values()) {
+      const { center, radius } = sector.children[0].geometry.boundingSphere
+      sector.visible =
+        (center.x - x) ** 2 + (center.z - z) ** 2 < (range + radius) ** 2
     }
   }
 }

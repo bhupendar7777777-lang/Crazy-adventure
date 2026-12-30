@@ -21,6 +21,11 @@ for (let i = 0; i < a.position.count; i++) {
 }
 const shapes = {
   rounded,
+  cloud: new T.SphereGeometry(0.5, 8, 5),
+  orb: new T.SphereGeometry(0.5, 16, 10),
+  taper: new T.CylinderGeometry(0.46, 0.35, 1, 16),
+  rim: new T.TorusGeometry(0.395, 0.105, 8, 28),
+  disc: new T.CylinderGeometry(0.5, 0.5, 1, 28),
   pine: new T.ConeGeometry(0.5, 1, 8),
   trunk: new T.CylinderGeometry(0.39, 0.5, 1, 6, 1, true),
   box: new T.BoxGeometry(),

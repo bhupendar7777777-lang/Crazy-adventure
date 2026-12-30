@@ -349,3 +349,143 @@ dialog p {
     margin: 0.55em 0;
   }
 }
+#home,
+.home #hud,
+.home #back {
+  display: none;
+}
+.home #home {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  align-items: center;
+  background:
+    linear-gradient(90deg, #091425f7, #101831b8 26%, transparent 57%),
+    linear-gradient(0deg, #110e238a, transparent 30%);
+  padding-left: max(7.5vw, env(safe-area-inset-left));
+}
+.start {
+  width: min(32vw, 68vh);
+  font-family: Arial, sans-serif;
+}
+.edition {
+  font: bold 2.5vmin system-ui;
+  letter-spacing: 0.31em;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  color: #ffce68;
+}
+.edition:before {
+  content: '';
+  width: 2.8em;
+  height: 0.23em;
+  background: #ffb039;
+  transform: skew(-20deg);
+}
+.start h1 {
+  font:
+    italic 1000 min(15.2vh, 7.4vw)/0.81 Arial,
+    sans-serif;
+  color: #fff;
+  letter-spacing: -0.073em;
+  margin: 3.6vmin 0 6.5vmin;
+  text-shadow: 0 0.075em #10172f;
+  -webkit-text-stroke: 0.036em currentColor;
+  transform: rotate(-4deg);
+  transform-origin: left;
+}
+.start em {
+  color: #ffbf42;
+}
+.start button,
+footer button {
+  width: 100%;
+  background: #111b2ebf;
+  border: 1px solid #ffffff5e;
+  box-shadow: none;
+  border-radius: 0.35em;
+  height: clamp(36px, 10vmin, 76px);
+  font: 900 max(12px, 2.9vmin) system-ui;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  margin: 1.6vmin 0;
+  justify-content: space-between;
+  padding: 0 1.25em;
+}
+.start button:hover {
+  border-color: white;
+}
+#play,
+#resume {
+  background: #ffbd3b;
+  color: #171b26;
+  border: 0;
+}
+#play:after {
+  content: '';
+  border: 0.55em solid transparent;
+  border-left: 0.82em solid currentColor;
+  border-right: none;
+}
+#guide:after {
+  content: '?';
+}
+#graphics b {
+  color: #ffd578;
+  font-size: 0.85em;
+}
+footer {
+  display: flex;
+  gap: 0.6em;
+}
+footer button {
+  justify-content: center;
+  padding: 0 0.4em;
+}
+dialog {
+  background: #101a2ef7;
+  border: 1px solid #ffffff59;
+  border-radius: 1em;
+}
+.panel,
+aside button,
+#toast {
+  background: #0b152ad9;
+  border: 1px solid #ffffff66;
+  border-radius: 0.55em;
+}
+#jump,
+#gas {
+  background: #e98b19;
+}
+#action {
+  background: #137f85;
+}
+#compass {
+  opacity: 0.87;
+}
+#dash {
+  display: none;
+}
+.driving #dash {
+  display: flex;
+  align-items: baseline;
+  gap: 0.52em;
+  position: absolute;
+  bottom: 1.5vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0b152ada;
+  padding: 0.25em 1.15em;
+  border-bottom: 3px solid #ffbd3b;
+  border-radius: 0.5em;
+  font: 800 max(10px, 1.9vmin) system-ui;
+}
+#speed {
+  font: italic 900 2.1em system-ui;
+  font-variant-numeric: tabular-nums;
+}
+.driving #toast {
+  bottom: 18%;
+}
