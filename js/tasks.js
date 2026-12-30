@@ -1,3 +1,4 @@
+import { chapter, story } from './campaign.js'
 import { group, part, bake } from './shapes.js'
 import { ground } from './land.js'
 import { el, view } from './input.js'
@@ -13,8 +14,10 @@ const track = Array.from({ length: 13 }, (_, i) => [
   45 * Math.cos((i * Math.PI) / 6),
   -45 * Math.sin((i * Math.PI) / 6),
 ])
-export function tasks(scene, say, n, coins, cars) {
-  let stage = 0,
+export function tasks(scene, say, n, coins, cars, bird, saved) {
+  const campaign = chapter(scene, bird)
+  let checkpoint = null
+  let stage = saved?.stage || 0,
     progress = 0,
     deadline = 0,
     goal = null,
@@ -64,13 +67,16 @@ export function tasks(scene, say, n, coins, cars) {
     )
   bake(gate)
   gate.visible = false
+  if (stage > 2) parcel.visible = false
+  if (stage > 4) mushrooms.forEach((m) => (m.visible = false))
   function at([x, z]) {
     return [x, ground(x, z), z]
   }
   function next(message) {
     stage++
     progress = 0
-    say(message)
+    say(story[stage]?.[1] || message)
+    checkpoint = stage
   }
   function talk(total) {
     if (!stage) next('Find five gold coins and bring them back.')
@@ -83,7 +89,7 @@ export function tasks(scene, say, n, coins, cars) {
           : 'Thanks for helping out!',
       )
   }
-  function update(p, total, vehicle, riding, time) {
+  function update(p, total, vehicle, riding, time, jumping, night) {
     const distance = ([x, z]) => Math.hypot(p.x - x, p.z - z)
     const pair = (v) => [v.x, v.z]
     const nearest = (list) =>
@@ -94,14 +100,46 @@ export function tasks(scene, say, n, coins, cars) {
       label = text
       goal = pos
     }
+    if (checkpoint !== null) {
+      try {
+        localStorage.setItem(
+          'island.signal',
+          JSON.stringify({
+            stage: checkpoint,
+            x: p.x,
+            z: p.z,
+            coins: coins.map((m) => !m.visible),
+          }),
+        )
+      } catch {}
+      checkpoint = null
+    }
     gate.visible = false
+    campaign({
+      stage,
+      progress,
+      p,
+      vehicle,
+      riding,
+      time,
+      jumping,
+      night,
+      guide,
+      next,
+      say,
+      distance,
+      deadline,
+      advance: () => progress++,
+      reset: () => (progress = 0),
+      start: (d) => (deadline = d),
+    })
     if (stage === 0 || (stage === 1 && total >= 5)) {
       guide(
         vehicle || riding
           ? 'Get out and talk'
           : stage
-            ? 'Return to villager'
-            : 'Talk to villager',
+            ? 'Return to Kai'
+            : 'Talk to Kai',
         pair(n),
       )
     } else if (stage === 1) {
@@ -161,11 +199,11 @@ export function tasks(scene, say, n, coins, cars) {
       guide(vehicle || riding ? 'Climb on foot' : 'Reach summit flag', summit)
       if (!vehicle && !riding && distance(summit) < 2.5)
         next('All five tasks complete! Keep exploring.')
-    } else guide('All tasks complete', null)
+    } else if (stage > 16) guide('All tasks complete', null)
     const text =
-      stage > 5
-        ? '5/5 · All tasks complete'
-        : Math.max(1, stage) + '/5 · ' + label
+      stage > 16
+        ? '16/16 · All tasks complete'
+        : Math.max(1, stage) + '/16 · ' + label
     if (el('quest').textContent !== text) el('quest').textContent = text
     el('nav').hidden = !goal
     if (goal) {

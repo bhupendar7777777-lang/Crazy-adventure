@@ -89,7 +89,7 @@ function wheel(root, s, z) {
   disc(0xf4a523, 0.222, 0.072, 0.01)
   return bake(hub)
 }
-export function car(scene, x, z, yaw, color) {
+export function car(scene, x, z, yaw, color, style = 0) {
   const root = group(scene, x, ground(x, z) + 0.095, z),
     trim = group(root)
   root.rotation.order = 'YXZ'
@@ -131,6 +131,22 @@ export function car(scene, x, z, yaw, color) {
     ],
     color,
   )
+  // Vary roof line, ride height and trim across the three vehicle families.
+  if (style === 1) {
+    root.scale.set(1.03, 0.92, 1.08)
+    part(trim, 'box', 0x74ffff, 0, 0.615, -2.284, 1.59, 0.031, 0.025)
+    part(trim, 'box', 0xff3825, 0, 0.769, 2.186, 1.72, 0.045, 0.026)
+    part(trim, 'rounded', ink, 0, 1.47, 0.22, 1.19, 0.037, 0.69)
+  }
+  if (style === 2) {
+    root.scale.set(1.04, 1.16, 1.04)
+    part(trim, 'rounded', 0x182c40, 0, 1.244, 1.11, 1.7, 0.599, 1.72)
+    part(trim, 'rounded', color, 0, 1.556, 0.706, 1.79, 0.127, 2.54)
+    for (const side of [-1, 1]) {
+      part(trim, 'box', ink, side * 0.69, 1.659, 0.69, 0.057, 0.086, 2.11)
+      part(trim, 'box', color, side * 0.847, 1.24, 1.7, 0.111, 0.601, 0.186)
+    }
+  }
   const wheels = []
   for (const side of [-1, 1]) {
     for (const axle of [-1.37, 1.36]) wheels.push(wheel(root, side, axle))
@@ -242,14 +258,28 @@ export function car(scene, x, z, yaw, color) {
   shade.position.copy(root.position)
   shade.position.y += 0.035
   shade.rotation.z = yaw
-  return { root, shade, wheels, speed: 0, position: root.position }
+  return {
+    root,
+    shade,
+    wheels,
+    speed: 0,
+    position: root.position,
+    style,
+    name: ['Vela GT', 'Pulse EV', 'Ridge X'][style],
+  }
 }
 export function drive(car, dt, u, v, canStand) {
   const { root, position: p, shade } = car
   const gas = pedals.gas || v > 0.15,
     brake = pedals.brake || (!pedals.gas && v < -0.15)
-  const target = brake ? -8 : gas ? 19 : 0
-  const rate = brake && car.speed > 0 ? 28 : gas ? 12 : 10
+  const target = brake
+    ? -8
+    : gas
+      ? pedals.boost
+        ? 38
+        : [26, 32, 24][car.style]
+      : 0
+  const rate = brake && car.speed > 0 ? 28 : gas ? (pedals.boost ? 21 : 12) : 10
   car.speed += Math.max(-rate * dt, Math.min(rate * dt, target - car.speed))
   // A fixed steering angle gives a consistent turn radius during acceleration.
   const steer = Math.max(-1, Math.min(1, u))
@@ -273,7 +303,7 @@ export function drive(car, dt, u, v, canStand) {
   shade.position.y += 0.025
   shade.rotation.z = yaw
   for (const wheel of car.wheels) wheel.rotation.x -= (car.speed * dt) / 0.41
-  if (Math.abs(car.speed) > 0.1 && performance.now() > view.freeUntil) {
+  if (Math.abs(car.speed) > 0.1 && view.follow) {
     const diff = yaw - view.yaw
     view.yaw += Math.atan2(Math.sin(diff), Math.cos(diff)) * Math.min(1, dt * 6)
   }

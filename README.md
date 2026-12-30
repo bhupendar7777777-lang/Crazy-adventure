@@ -1,54 +1,53 @@
-# Crazy Island · Coastal Edition
+# Crazy Island · Island Signal
 
-Explore an island on foot, by car or on a giant chicken. This Three.js game runs in a landscape phone browser with WebGL. The playable radius is about 90 world units, up from 40 in V1.
+A storm has taken down the island radio network. Join Kai and Mira to reconnect the coast in a 16-mission open-world adventure. The playable radius is about 370 world units, up from 90 in Coastal Edition. Four cities and three villages share a road network, with jungle, mountain ridges and a beach between them.
 
 ## Play
 
-Turn your phone sideways and tap Play. Use How to Play for controls. Pause and choose Main Menu to change graphics and resume without losing progress. Reloading starts a new game.
+Open the game in landscape and tap Play. The first Play tap requests fullscreen where supported. The expand button toggles fullscreen. Embedded browsers may limit it.
 
-The Graphics button cycles through three presets.
+- Push the stick a little to walk or farther to run. Swipe to look. Use the hand button to talk to Kai, mount the giant chicken or enter a parked car.
+- Tap Map for the current story, objective and island overview. The arrow shows straight-line distance. Roads can be faster than following the arrow across a mountain.
+- Tap the clock to skip to a different time. One in-game day lasts 12 minutes of active play at normal frame rates. The simulation pauses in the map, menus and portrait view.
+- Drive with the stick and Go. Hold Brake to stop and reverse. Hold Boost while accelerating to reach up to 137 km/h. Swipe to look freely and tap ◎ to follow the car again. Exit parks the car.
+- Try the Vela GT, Pulse EV and Ridge X. These are original fictional designs. The nine parked cars are driveable. Passing traffic and pedestrians are ambient scenery with simplified movement, without full collision physics.
+- On desktop use WASD, Shift to run, Space to jump, E to interact, P to pause, M for the map, B for boost and C to center the driving camera. Use W/S for throttle and brake.
 
-- **Auto** adjusts rendering resolution with the measured frame rate.
-- **Performance** disables the directional shadow map and reduces resolution and foliage distance.
-- **High** uses a larger fixed drawing buffer and draws foliage farther away.
+The game saves mission checkpoints and the coins collected at each checkpoint in local browser storage when available. Reloading restarts the current mission from its checkpoint. Cars return to their starting locations. Choose New Story on the menu to reset after confirming. Pausing and returning to the menu keeps the active session intact.
 
-The game requests fullscreen on the first Play tap on supported browsers. Use the top-right expand button to toggle it. Browser or embedded-view restrictions may keep the address bar visible.
+## Campaign
 
-Push the left stick a little to walk or farther to run. Swipe right to look right and left to look left. Tap Jump to jump. The hand button changes as you approach the villager, chicken or one of three cars.
+1. Find Kai and return five of the 20 coins.
+2. Carry the radio from Sol Mar to the beach.
+3. Complete the 12-gate circuit in 60 seconds.
+4. Find the three mushrooms in the forest.
+5. Climb to the first lookout on foot.
+6. Meet Mira on the east sidewalk in Nova Bay.
+7. Stop beside Mira in a car and take her to Coral Glen.
+8. Pass the highway beacon at 85 km/h or faster.
+9. Hold position at three Meridian consoles for two seconds each on foot.
+10. Drive the Cedar Vale relay in 48 seconds.
+11. Recover three transmitter cells in Emerald Jungle on foot.
+12. Ride the giant chicken north to the ranger camp.
+13. Jump by the mountain beacon to receive a transmission.
+14. Inspect the Skyport runway lights at night.
+15. Park at Cloudrest to collect the battery.
+16. Complete the final relay to Sol Mar in 52 seconds.
 
-Tap Drive beside a car. Hold Go with your right thumb and steer with your left. Hold Brake to slow down and then reverse. Tap Exit to park and get out. The camera follows the car when moving and gives you time to look around after a swipe.
+Timed drives reset if you exit the car or run out of time. Follow the arrow back to the first gate. After the finale you can keep exploring.
 
-On desktop use WASD or arrows, Shift to run, Space to jump, E to interact, P to pause and drag to look. In a car use W/S to drive or reverse and A/D to steer.
+## Graphics
 
-## Follow the gold arrow
+Auto adjusts resolution based on measured frame rate. Performance reduces resolution, disables directional shadows and limits foliage and building distance. High uses a larger fixed drawing buffer and extends visibility. Return to the main menu from Pause to change modes. Actual performance varies by phone and browser.
 
-The arrow shows the direction and straight-line distance to your next goal. Go around buildings and trees as needed.
+## Hosting and source
 
-1. Talk to the villager, collect five coins and return. Previously collected coins count. There are 20 across the island.
-2. Pick up the parcel in town and take it to the beach flag. Approach both markers on foot or in a vehicle.
-3. Drive to the checkered line on the east side of the ring road. Head north through the first gate and pass all 12 in order within 60 seconds. Return to the start if time expires or you exit the car.
-4. Find three red mushrooms in the western forest.
-5. Reach the snowy summit flag on foot.
+Publish the root of main on GitHub Pages after merging. For local testing run `python3 -m http.server 8000` in this folder and open http://localhost:8000. The root index loads relative ES modules and local Three.js r160 under its MIT license. No build step, downloaded models or external asset services are required.
 
-You can keep exploring after the last task.
+- `game.js` and `input.js` handle the simulation, camera, menu and controls.
+- `geography.js`, `regions.js`, `roads.js`, `land.js`, `village.js` and `town.js` define the island, roads, settlements and vegetation.
+- `actors.js`, `cars.js` and `life.js` handle the player, vehicles and ambient population.
+- `tasks.js`, `campaign.js` and `atlas.js` manage checkpoints, missions and navigation.
+- `shapes.js`, `surfaces.js`, `lights.js` and `day.js` handle geometry, materials and lighting.
 
-## Hosting
-
-Publish the repository root on GitHub Pages. Use **Settings → Pages → Deploy from a branch → main → / (root)**. All URLs are relative. There is no build step or external asset host.
-
-For local development run `python3 -m http.server 8000` here and open http://localhost:8000. Use HTTP because the browser loads ES modules.
-
-## Source
-
-- `js/game.js` handles movement, interactions, collisions, camera and rendering.
-- `js/input.js` handles pointers, keys, fullscreen and pause.
-- `js/tasks.js` controls progression, checkpoints and navigation.
-- `js/cars.js` builds the cars and simulates driving.
-- `js/land.js`, `js/roads.js` and `js/village.js` build the terrain, streets, buildings and vegetation.
-- `js/actors.js` builds the people, chicken and coins.
-- `js/town.js` builds the storefronts and palms.
-- `js/surfaces.js` creates texture tiles, the sky and cached sunlight shadows.
-- `js/shapes.js` shares primitive geometry and batches rigid meshes.
-- `vendor/` contains Three.js r160 and its MIT license.
-
-The renderer uses adaptive resolution, shared terrain vertices, batched scenery and baked ground shading. Actual frame rate depends on the device and browser.
+All game modules are under `js/`.

@@ -1,15 +1,16 @@
 import { group, part, bake, T } from './shapes.js'
-export function person(scene, npc = false) {
+export function person(scene, npc = false, tint) {
   const root = group(scene),
     body = group(root),
     limbs = []
   const skin = npc ? 0x9e6042 : 0xb9754c,
     hair = 0x261e24,
-    shirt = npc ? 0x198e89 : 0xd74727,
+    shirt = tint || (npc ? 0x198e89 : 0xd74727),
     denim = 0x243248,
     ink = 0x171f2d,
     white = 0xfff2dc
-  const form = (p, c, x, y, z, w, h, d) => part(p, 'orb', c, x, y, z, w, h, d)
+  const form = (p, c, x, y, z, w, h, d) =>
+    part(p, tint ? 'cloud' : 'orb', c, x, y, z, w, h, d)
   form(body, denim, 0, 0.91, 0, 0.417, 0.317, 0.324)
   part(body, 'taper', shirt, 0, 1.224, 0, 0.55, 0.55, 0.389)
   form(body, shirt, 0, 1.46, 0, 0.535, 0.206, 0.362)
@@ -36,6 +37,33 @@ export function person(scene, npc = false) {
     part(body, 'rounded', 0x3b4d60, 0, 1.16, 0.322, 0.312, 0.206, 0.067)
     part(body, 'box', 0xf4ac35, 0, 1.338, 0.33, 0.102, 0.078, 0.02)
     part(body, 'box', ink, 0, 1.25, -0.163, 0.018, 0.52, 0.039)
+  }
+  if (!npc) {
+    for (const s of [-1, 1]) {
+      part(
+        body,
+        'rounded',
+        0xeca935,
+        s * 0.119,
+        1.232,
+        0.34,
+        0.021,
+        0.39,
+        0.017,
+      )
+      part(
+        body,
+        'rounded',
+        0x29354c,
+        s * 0.194,
+        0.964,
+        0.011,
+        0.104,
+        0.149,
+        0.125,
+      )
+    }
+    part(body, 'orb', 0xe99731, 0, 1.975, 0.232, 0.095, 0.057, 0.018)
   }
   for (const side of [-1, 1]) {
     form(body, skin, side * 0.166, 1.753, 0.003, 0.073, 0.114, 0.071)

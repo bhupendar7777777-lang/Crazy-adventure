@@ -489,3 +489,116 @@ aside button,
 .driving #toast {
   bottom: 18%;
 }
+#clock,
+#atlas,
+#center,
+#boost {
+  background: #0b152adc;
+  border: 1px solid #ffffff75;
+  border-radius: 0.65em;
+}
+#clock {
+  width: 4.4em;
+  font-variant-numeric: tabular-nums;
+}
+#atlas {
+  width: 3.3em;
+}
+#boost,
+#center {
+  display: none;
+}
+.driving #boost,
+.driving #center {
+  display: flex;
+  position: absolute;
+  bottom: calc(11vmin + max(65px, 16vmin));
+  height: clamp(54px, 12vmin, 85px);
+  width: clamp(54px, 12vmin, 85px);
+  border-radius: 50%;
+}
+.driving #boost {
+  right: calc(var(--pad) + max(83px, 20vmin));
+  background: #7240dd;
+  border: 2px solid #fff;
+  text-transform: uppercase;
+  font-size: 0.9em;
+}
+.driving #center {
+  bottom: 34vmin;
+  left: calc(var(--pad) + 5vmin);
+  height: 1.7em;
+  width: 1.7em;
+  font-size: 1.6em;
+}
+#mapDialog[open] {
+  display: flex;
+  gap: 4vmin;
+  align-items: center;
+  width: min(90vw, 161vh);
+  height: 91dvh;
+  text-align: left;
+  padding: 3vmin;
+}
+#chart {
+  position: static;
+  width: 49%;
+  height: auto;
+  max-height: 82dvh;
+  object-fit: contain;
+}
+#mapDialog div {
+  flex: 1;
+}
+#mapDialog h2 {
+  color: #ffcb58;
+  margin: 0.35em 0;
+  font-size: 5.5vmin;
+}
+#region {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #7ae8da;
+}
+.legend {
+  font-size: 0.88em;
+}
+.legend b:nth-child(2) {
+  color: #ffbb27;
+}
+.legend b:nth-child(3) {
+  color: #5cffff;
+}
+.legend b:nth-child(4) {
+  color: #ff8cc8;
+}
+#closeMap {
+  background: #ffbf42;
+  width: 7em;
+  border-radius: 0.5em;
+  color: #112030;
+}
+@media (max-aspect-ratio: 17/10) {
+  aside {
+    font-size: 0.81em;
+  }
+  .mission {
+    max-width: 35vw;
+  }
+}
+#restart[hidden] {
+  display: none;
+}
+#restart {
+  position: absolute;
+  right: 4vmin;
+  bottom: 3vmin;
+  width: auto;
+  height: 8vmin;
+  min-height: 32px;
+  font-size: max(11px, 2.6vmin);
+}
+#confirmReset {
+  background: #fcbd4b;
+  color: #152236;
+}

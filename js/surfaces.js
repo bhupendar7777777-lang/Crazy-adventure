@@ -115,18 +115,24 @@ export function skyDome() {
   return new T.Mesh(
     new T.SphereGeometry(190, 32, 24),
     new T.ShaderMaterial({
+      uniforms: { day: { value: 1 }, altitude: { value: 0.21 } },
       side: T.BackSide,
       depthWrite: false,
       vertexShader:
         'varying vec3 ray; void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec3 ray;
+      fragmentShader: `uniform float day,altitude; varying vec3 ray;
   void main(){
    vec3 v=normalize(ray);
-   float d=distance(v,normalize(vec3(-.81,.21,.59)));
+   float d=distance(v,normalize(vec3(-.81,altitude,.59)));
    vec3 color=mix(vec3(1.,.83,.64),vec3(.15,.57,.85),smoothstep(-.07,.48,v.y));
    color+=vec3(.34,.14,.01)*exp(-d*2.8);
    color+=vec3(1.,.65,.28)*(.6*exp(-d*7.)+1.-smoothstep(.058,.061,d));
-   gl_FragColor=vec4(color,1.);
+   vec3 night=mix(vec3(.135,.19,.33),vec3(.015,.026,.107),smoothstep(0.,.55,v.y));
+   vec2 grid=v.xz/max(v.y,.01)*65.;
+   float star=step(.988,fract(sin(dot(floor(grid),vec2(13.2,47.7)))*721.3));
+   night+=vec3(star*(1.-smoothstep(.015,.12,length(fract(grid)-.5)))*smoothstep(.15,.35,v.y));
+   night+=vec3(.85,.93,1.)*(1.-smoothstep(.035,.038,d)+.23*exp(-10.*d));
+   gl_FragColor=vec4(mix(night,color,day),1.);
   }`,
     }),
   )

@@ -5,7 +5,7 @@ const keys = new Set(),
 let x = 0,
   y = 0
 export const pedals = { gas: false, brake: false }
-export const view = { freeUntil: 0, yaw: 0, pitch: 0.19 }
+export const view = { follow: true, yaw: 0, pitch: 0.19 }
 export function movement() {
   const k = (a, b) => Number(keys.has(a) || keys.has(b))
   const u = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft')
@@ -18,7 +18,7 @@ export function controls(jump, action) {
   let finger, look, lx, ly
   function reset() {
     keys.clear()
-    pedals.gas = pedals.brake = false
+    pedals.gas = pedals.brake = pedals.boost = false
     finger = look = null
     x = y = 0
     el('knob').style.transform = ''
@@ -56,7 +56,7 @@ export function controls(jump, action) {
   }
   canvas.onpointermove = (e) => {
     if (look !== e.pointerId) return
-    view.freeUntil = performance.now() + 1200
+    view.follow = false
     view.yaw -= ((e.clientX - lx) * 4) / innerWidth
     view.pitch = Math.min(
       0.95,
@@ -66,7 +66,7 @@ export function controls(jump, action) {
     ly = e.clientY
   }
   canvas.onlostpointercapture = () => (look = null)
-  for (const id of ['gas', 'brake']) {
+  for (const id of ['gas', 'brake', 'boost']) {
     const button = el(id)
     button.onpointerdown = (e) => {
       pedals[id] = true
@@ -111,7 +111,7 @@ export function controls(jump, action) {
     const first = (e) => {
       if (
         e.pointerType !== 'touch' ||
-        e.target.closest('#guide,#graphics,dialog')
+        e.target.closest('#guide,#graphics,#restart,dialog')
       )
         return
       window.removeEventListener('pointerup', first)
@@ -123,19 +123,34 @@ export function controls(jump, action) {
     }
     window.addEventListener('pointerup', first)
   } else el('full').style.display = 'none'
+  el('atlas').onclick = () => {
+    reset()
+    el('mapDialog').showModal()
+  }
   window.onblur = reset
   window.onkeydown = (e) => {
-    if (menu.open || document.body.classList.contains('home')) return
+    if (
+      document.querySelector('dialog[open]') ||
+      document.body.classList.contains('home')
+    )
+      return
     keys.add(e.code)
+    if (e.code === 'KeyB') pedals.boost = true
     if (e.repeat) return
     if (e.code === 'Space') {
       e.preventDefault()
       jump()
     }
     if (e.code === 'KeyE') action()
+    if (e.code === 'KeyM') el('atlas').click()
+    if (e.code === 'KeyC') el('center').click()
     if (e.code === 'KeyP') el('pause').click()
   }
-  window.onkeyup = (e) => keys.delete(e.code)
+  window.onkeyup = (e) => {
+    keys.delete(e.code)
+    if (e.code === 'KeyB') pedals.boost = false
+  }
   window.oncontextmenu = (e) => e.preventDefault()
 }
-export const paused = () => menu.open || innerHeight > innerWidth
+export const paused = () =>
+  !!document.querySelector('dialog[open]') || innerHeight > innerWidth

@@ -12,11 +12,12 @@
     <canvas id="world"></canvas>
     <main id="home">
       <div class="start">
-        <div class="edition">COASTAL EDITION</div>
+        <div class="edition">ISLAND SIGNAL</div>
         <h1>CRAZY<br /><em>ISLAND</em></h1>
         <button id="play" disabled>Loading…</button>
         <button id="guide">How to play</button>
         <button id="graphics">Graphics <b>Auto</b></button>
+        <button id="restart" hidden>New story</button>
       </div>
     </main>
     <div id="hud">
@@ -35,6 +36,8 @@
       </div>
       <div id="compass"><div id="ticks"></div></div>
       <aside>
+        <button id="clock" aria-label="Change time of day">10:00</button>
+        <button id="atlas" aria-label="Island map and story">Map</button>
         <button id="full" aria-label="Fullscreen">
           <svg viewBox="0 0 32 32">
             <path
@@ -69,6 +72,8 @@
         ><span>Jump</span>
       </button>
       <button id="gas">GO</button><button id="brake">Brake<br />Rev</button>
+      <button id="boost">Boost</button
+      ><button id="center" aria-label="Center driving camera">◎</button>
       <div id="dash"><b id="speed">0</b> KM/H</div>
       <div id="toast" role="status"></div>
     </div>
@@ -76,15 +81,37 @@
       <h1>How to play</h1>
       <p>
         Push the stick farther to run. Swipe to look around. Use Action near the
-        villager, chicken or car. Follow the gold arrow.
+        villager, chicken or car. Map shows your mission. Tap the clock to
+        change the time.
       </p>
       <p>
         Steer with the stick. Hold Go to drive or Brake to stop and reverse. Tap
-        Exit to get out. Keyboard · WASD, Shift, Space and E.
+        Boost for extra speed. Tap ◎ to follow your car again. Exit parks the
+        car.
       </p>
       <footer>
         <button id="resume">Back</button><button id="back">Main menu</button>
       </footer>
+    </dialog>
+    <dialog id="restartDialog">
+      <h2>Start a new story?</h2>
+      <p>This clears your saved mission and coins on this device.</p>
+      <footer>
+        <button id="cancelReset">Keep playing</button
+        ><button id="confirmReset">Start over</button>
+      </footer>
+    </dialog>
+    <dialog id="mapDialog">
+      <canvas id="chart" width="760" height="760"></canvas>
+      <div>
+        <small id="region"></small>
+        <h2 id="chapter"></h2>
+        <p id="brief"></p>
+        <p class="legend">
+          <b>●</b> You　<b>●</b> Goal　<b>●</b> Cars　<b>●</b> Chicken
+        </p>
+        <button id="closeMap">Return</button>
+      </div>
     </dialog>
     <div id="rotate">Turn your phone to landscape</div>
     <script type="module" src="js/game.js"></script>

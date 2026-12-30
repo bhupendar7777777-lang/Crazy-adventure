@@ -110,7 +110,7 @@ export function village(scene) {
     const x = i < 220 ? -50 - rand() * 30 : rand() * 168 - 84,
       z = i < 220 ? rand() * 65 - 32 : rand() * 168 - 84
     if (
-      radius(x, z) > 82 ||
+      Math.hypot(x, z) > 82 ||
       roadDistance(x, z) < 6 ||
       ground(x, z) > 10 ||
       (Math.abs(x) < 12 && z > -34 && z < 33) ||
@@ -120,13 +120,13 @@ export function village(scene) {
       obstacles.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + 2.7)
     )
       continue
-    tree(x, z, z > 55 || radius(x, z) > 76)
+    tree(x, z, z > 55 || Math.hypot(x, z) > 76)
   }
   for (let i = 0; i < 1750; i++) {
     const x = rand() * 150 - 75,
       z = rand() * 150 - 75
     if (
-      radius(x, z) > 78 ||
+      Math.hypot(x, z) > 78 ||
       ground(x, z) > 9 ||
       z > 70 ||
       roadDistance(x, z) < 4.8

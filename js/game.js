@@ -1,3 +1,8 @@
+import { regions } from './regions.js'
+import { population } from './life.js'
+import { atlas } from './atlas.js'
+import { daylight } from './day.js'
+import { places } from './geography.js'
 import { lighting } from './surfaces.js'
 import { car, drive } from './cars.js'
 import { tasks } from './tasks.js'
@@ -9,7 +14,7 @@ import { person, chicken, coin, shadow } from './actors.js'
 import { el, view, controls, movement, paused } from './input.js'
 
 const scene = new T.Scene(),
-  camera = new T.PerspectiveCamera(54, 1, 0.08, 240)
+  camera = new T.PerspectiveCamera(54, 1, 0.18, 240)
 const renderer = new T.WebGLRenderer({ canvas: el('world'), antialias: true })
 let quality = 1,
   sampleTime = 0,
@@ -40,6 +45,7 @@ resize()
 const light = lighting(scene, renderer)
 roads(scene)
 const showScenery = village(scene)
+const showRegions = regions(scene)
 scene.traverse((m) => {
   if (m.isMesh) {
     m.castShadow = true
@@ -47,6 +53,8 @@ scene.traverse((m) => {
   }
 })
 const sky = terrain(scene, obstacles)
+const life = population(scene),
+  clock = daylight(scene, sky)
 const hero = person(scene),
   bird = chicken(scene),
   villager = person(scene, true)
@@ -79,12 +87,24 @@ let riding = false,
 const dist = (v) => Math.hypot(p.x - v.x, p.z - v.z)
 function say(s) {
   el('toast').textContent = s
-  until = time + 3.3
+  until = time + (s.length > 55 ? 6 : 3.3)
 }
 const cars = [
   car(scene, -3.16, 7.1, -0.27, 0x009dd7),
   car(scene, -3, 67, 0, 0xff5b18),
-  car(scene, 21, 2, Math.PI / 2, 0x974dde),
+  car(scene, 21, 2, Math.PI / 2, 0x974dde, 1),
+  ...places
+    .slice(1)
+    .map(([, x, z], i) =>
+      car(
+        scene,
+        x - 5.6,
+        z + 15,
+        0,
+        [0xe13744, 0xffb12e, 0x0f939e, 0xe4efea, 0x3290dc, 0x763df3][i],
+        1 + (i % 2),
+      ),
+    ),
 ]
 let mode = 0
 const modes = ['Auto', 'Performance', 'High']
@@ -98,7 +118,45 @@ el('graphics').onclick = () => {
 }
 el('play').disabled = false
 el('play').textContent = 'Play'
-const missions = tasks(scene, say, n, coins, cars)
+let saved = null
+try {
+  const data = JSON.parse(localStorage.getItem('island.signal'))
+  if (
+    data &&
+    Number.isInteger(data.stage) &&
+    data.stage > 0 &&
+    data.stage <= 17 &&
+    radius(data.x, data.z) < 371 &&
+    Array.isArray(data.coins)
+  ) {
+    saved = data
+    place(p, saved.x, saved.z)
+    coins.forEach((m, i) => {
+      if (saved.coins[i]) {
+        m.visible = false
+        collected++
+      }
+    })
+    el('count').textContent = collected
+    el('play').textContent = 'Continue'
+  }
+} catch {}
+const missions = tasks(scene, say, n, coins, cars, c, saved)
+atlas(p, missions, cars, c)
+el('center').onclick = () => {
+  view.follow = true
+  if (vehicle) view.yaw = vehicle.root.rotation.y
+}
+el('restart').hidden = !saved
+el('restart').onclick = () => el('restartDialog').showModal()
+el('cancelReset').onclick = () => el('restartDialog').close()
+el('confirmReset').onclick = () => {
+  try {
+    localStorage.removeItem('island.signal')
+  } catch {}
+  location.reload()
+}
+el('back').addEventListener('click', () => (el('restart').hidden = false))
 const nearby = () => cars.find((m) => dist(m.position) < 3.45)
 function verb() {
   if (vehicle) return 'Exit'
@@ -112,7 +170,7 @@ function verb() {
   return 'Action'
 }
 function canStand(x, z) {
-  if (radius(x, z) > (vehicle ? 86 : 90)) return false
+  if (radius(x, z) > (vehicle ? 366 : 370)) return false
   if (vehicle && ground(x, z) > 7) return false
   if (
     cars.some(
@@ -137,9 +195,10 @@ function action() {
       vehicle = nearby()
       hero.root.visible = false
       p.copy(vehicle.position)
+      view.follow = true
       view.yaw = vehicle.root.rotation.y
       document.body.classList.add('driving')
-      say('Steer left or right. Hold Go to drive.')
+      say(vehicle.name + ' · Hold Go, then Boost')
       break
     case 'Exit': {
       const old = vehicle
@@ -237,7 +296,10 @@ function update(dt) {
       if (collected === 20) say('All 20 coins found!')
     }
   })
-  missions.update(p, collected, vehicle, riding, time)
+  const night = clock(dt, p, vehicle)
+  life.update(dt, time, p)
+  for (const m of cars) m.root.visible = m.shade.visible = dist(m.position) < 85
+  missions.update(p, collected, vehicle, riding, time, height > 0.34, night)
 }
 const ticks = el('ticks'),
   marker = el('marker')
@@ -315,6 +377,8 @@ function draw() {
     const speed = Math.round(Math.abs(vehicle.speed) * 3.6).toString()
     if (el('speed').textContent !== speed) el('speed').textContent = speed
   }
+  showRegions(p.x, p.z, mode === 1 ? 80 : 130, camera.position)
+  sky.userData.show(p.x, p.z)
   light(p.x, p.z)
   renderer.render(scene, camera)
 }
@@ -362,6 +426,9 @@ function title() {
   sky.position.copy(titleCamera.position)
   for (const o of houses) o.model.visible = true
   showScenery(focus.x, focus.z, 60)
+  life.clear()
+  sky.userData.show(focus.x, focus.z)
+  showRegions(focus.x, focus.z, 70)
   light(focus.x, focus.z, true)
   renderer.render(scene, titleCamera)
   showroom.visible = showShade.visible = false
@@ -371,7 +438,7 @@ function title() {
 let last = performance.now()
 function frame(now) {
   requestAnimationFrame(frame)
-  const elapsed = Math.min(0.25, (now - last) / 1000),
+  const elapsed = Math.min(0.25, Math.max(0, (now - last) / 1000)),
     dt = Math.min(0.055, elapsed)
   last = now
   if (paused() || document.hidden) return
