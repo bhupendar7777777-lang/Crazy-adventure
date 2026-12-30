@@ -4,7 +4,8 @@ const keys = new Set(),
   menu = document.querySelector('dialog')
 let x = 0,
   y = 0
-export const view = { yaw: 0, pitch: 0.19 }
+export const pedals = { gas: false, brake: false }
+export const view = { freeUntil: 0, yaw: 0, pitch: 0.19 }
 export function movement() {
   const k = (a, b) => Number(keys.has(a) || keys.has(b))
   const u = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft')
@@ -17,6 +18,7 @@ export function controls(jump, action) {
   let finger, look, lx, ly
   function reset() {
     keys.clear()
+    pedals.gas = pedals.brake = false
     finger = look = null
     x = y = 0
     el('knob').style.transform = ''
@@ -54,7 +56,8 @@ export function controls(jump, action) {
   }
   canvas.onpointermove = (e) => {
     if (look !== e.pointerId) return
-    view.yaw += ((e.clientX - lx) * 4) / innerWidth
+    view.freeUntil = performance.now() + 1200
+    view.yaw -= ((e.clientX - lx) * 4) / innerWidth
     view.pitch = Math.min(
       0.95,
       Math.max(-0.05, view.pitch + ((ly - e.clientY) * 2) / innerHeight),
@@ -63,6 +66,14 @@ export function controls(jump, action) {
     ly = e.clientY
   }
   canvas.onlostpointercapture = () => (look = null)
+  for (const id of ['gas', 'brake']) {
+    const button = el(id)
+    button.onpointerdown = (e) => {
+      pedals[id] = true
+      button.setPointerCapture(e.pointerId)
+    }
+    button.onlostpointercapture = () => (pedals[id] = false)
+  }
   el('jump').onpointerdown = jump
   el('action').onpointerdown = action
   el('pause').onclick = () => {
@@ -70,15 +81,29 @@ export function controls(jump, action) {
     menu.showModal()
   }
   el('resume').onclick = () => menu.close()
-  el('full').onclick = async () => {
+  async function expand() {
     try {
-      if (document.fullscreenElement) await document.exitFullscreen()
-      else await document.documentElement.requestFullscreen()
+      await document.documentElement.requestFullscreen({ navigationUI: 'hide' })
+      await screen.orientation?.lock?.('landscape')
     } catch {
-      el('full').hidden = true
+      /* Browser chrome can remain visible in embedded views. */
     }
   }
-  if (!document.fullscreenEnabled) el('full').style.display = 'none'
+  if (document.fullscreenEnabled) {
+    el('full').onclick = () =>
+      document.fullscreenElement ? document.exitFullscreen() : expand()
+    // Android requires a user gesture. Wait until the first touch ends.
+    const first = (e) => {
+      if (e.pointerType !== 'touch') return
+      window.removeEventListener('pointerup', first)
+      if (
+        !e.target.closest('#full,#pause,dialog') &&
+        !document.fullscreenElement
+      )
+        expand()
+    }
+    window.addEventListener('pointerup', first)
+  } else el('full').style.display = 'none'
   window.onblur = reset
   window.onkeydown = (e) => {
     if (menu.open) return

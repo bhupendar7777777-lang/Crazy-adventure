@@ -265,3 +265,87 @@ p {
     place-items: center;
   }
 }
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overscroll-behavior: none;
+}
+canvas,
+#hud,
+#rotate {
+  height: 100dvh;
+  width: 100dvw;
+}
+#hud {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+#nav {
+  position: absolute;
+  top: 3vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.25em 0.8em 0.25em 0.36em;
+  gap: 0.45em;
+  min-width: 6.3em;
+  justify-content: center;
+}
+#arrow {
+  width: 2.1em;
+  height: 2.1em;
+}
+#compass {
+  top: calc(3vmin + 3em);
+}
+#nav[hidden],
+#gas,
+#brake,
+.driving #jump {
+  display: none;
+}
+.driving #gas,
+.driving #brake {
+  display: flex;
+  position: absolute;
+  border: 3px solid white;
+  width: clamp(65px, 16vmin, 106px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  bottom: 8vmin;
+  box-shadow:
+    inset 0 -5px #0002,
+    0 3px #10334a55;
+}
+.driving #gas {
+  background: #0aba78;
+  right: calc(var(--pad) + 1vmin);
+}
+.driving #brake {
+  background: #ef493d;
+  right: calc(var(--pad) + max(80px, 19vmin));
+}
+.driving #action {
+  right: calc(var(--pad) + 2vmin);
+  bottom: calc(11vmin + max(65px, 16vmin));
+  width: clamp(54px, 12vmin, 85px);
+}
+#marker {
+  pointer-events: none;
+}
+dialog {
+  max-height: 94dvh;
+  overflow: auto;
+  touch-action: pan-y;
+}
+dialog p {
+  touch-action: pan-y;
+}
+@media (max-height: 400px) {
+  dialog {
+    padding: 0.75em;
+  }
+  dialog p {
+    margin: 0.55em 0;
+  }
+}

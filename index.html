@@ -18,6 +18,11 @@
         <strong>!</strong><span id="quest">Talk to the villager</span>
       </div>
     </section>
+    <div id="nav" class="panel">
+      <svg id="arrow" viewBox="0 0 32 32">
+        <path d="M16 1 30 30 16 24 2 30Z" fill="#ffdb47" /></svg
+      ><span id="meters"></span>
+    </div>
     <div id="compass"><div id="ticks"></div></div>
     <aside>
       <button id="full" aria-label="Fullscreen">
@@ -51,16 +56,18 @@
         /></svg
       ><span>Jump</span>
     </button>
+    <button id="gas">GO</button><button id="brake">Brake<br />Rev</button>
     <div id="toast" role="status"></div>
   </div>
   <dialog>
     <h1>Crazy Island</h1>
     <p>
       Push the stick farther to run. Swipe to look around. Use Action near the
-      villager or giant chicken.
+      villager, chicken or car. Follow the gold arrow.
     </p>
     <p>
-      Keyboard · WASD, Shift to run, Space to jump, E for action. Drag to look.
+      Steer with the stick. Hold Go to drive or Brake to stop and reverse. Tap
+      Exit to get out. Keyboard · WASD, Shift, Space and E.
     </p>
     <button id="resume">Resume</button>
   </dialog>

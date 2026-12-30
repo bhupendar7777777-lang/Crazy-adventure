@@ -7,19 +7,19 @@ export function person(scene, npc = false) {
     hair = 0x482333,
     shirt = npc ? 0x04afb1 : 0xff4926,
     hat = npc ? 0xffc049 : 0xfa3026
-  part(body, 'box', shirt, 0, 0.88, 0, 0.72, 0.7, 0.48)
+  part(body, 'rounded', shirt, 0, 0.88, 0, 0.72, 0.7, 0.48)
   part(body, 'box', 0x244175, 0, 0.57, 0, 0.68, 0.23, 0.45)
-  part(body, 'box', skin, 0, 1.48, 0, 0.82, 0.73, 0.73)
+  part(body, 'rounded', skin, 0, 1.48, 0, 0.82, 0.73, 0.73)
   part(body, 'box', hair, 0, 1.56, 0.25, 0.91, 0.61, 0.39)
   for (const s of [-1, 1]) {
     part(body, 'box', hair, s * 0.392, 1.69, 0, 0.14, 0.35, 0.77)
-    part(body, 'box', skin, s * 0.45, 1.43, 0, 0.12, 0.2, 0.2)
+    part(body, 'rounded', skin, s * 0.45, 1.43, 0, 0.12, 0.2, 0.2)
     part(body, 'box', hair, s * 0.18, 1.47, -0.37, 0.079, 0.135, 0.035)
     part(body, 'box', 0x743723, s * 0.24, 0.93, 0.25, 0.1, 0.55, 0.11)
     const leg = group(root, s * 0.19, 0.58, 0),
       arm = group(root, s * 0.46, 1.13, 0)
     part(leg, 'box', 0x284778, 0, -0.22, 0, 0.29, 0.45, 0.35)
-    part(leg, 'box', hair, 0, -0.47, -0.045, 0.33, 0.23, 0.48)
+    part(leg, 'rounded', hair, 0, -0.47, -0.045, 0.33, 0.23, 0.48)
     part(arm, 'box', shirt, 0, -0.12, 0, 0.23, 0.33, 0.42)
     part(arm, 'box', skin, 0, -0.38, 0, 0.218, 0.25, 0.34)
     limbs.push(bake(leg), bake(arm))
@@ -40,7 +40,7 @@ export function person(scene, npc = false) {
   part(body, 'tube', npc ? 0xbf5030 : 0xffb527, 0, 1.89, 0, 1.06, 0.088, 1.06)
   if (!npc) {
     part(body, 'box', 0x723925, 0, 0.91, 0.38, 0.63, 0.63, 0.33)
-    part(body, 'box', 0xffa62c, 0, 0.92, 0.409, 0.57, 0.55, 0.34)
+    part(body, 'rounded', 0xffa62c, 0, 0.92, 0.409, 0.57, 0.55, 0.34)
     part(body, 'box', 0xcd591f, 0, 1.02, 0.58, 0.6, 0.23, 0.07)
     part(body, 'box', 0xffdc6d, 0, 0.97, 0.63, 0.12, 0.15, 0.04)
   } else root.rotation.y = Math.PI
